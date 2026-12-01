@@ -1,2 +1,20 @@
 <h1>Contact Me</h1>
-<p>contact works!</p>
+<form [formGroup]="form" (ngSubmit)="openDraft()" aria-describedby="contact-status" ngNativeValidate>
+  <label for="reply-email">Your email</label>
+  <input id="reply-email" type="email" autocomplete="email" formControlName="email" required />
+
+  <label for="message-subject">Subject</label>
+  <input id="message-subject" type="text" formControlName="subject" required />
+
+  <label for="contact-message">Message</label>
+  <textarea id="contact-message" formControlName="message" rows="6" required></textarea>
+
+  <button type="submit" [disabled]="!recipient">Open email draft</button>
+  <p id="contact-status">
+    @if (recipient) {
+      Opens a draft in your email app.
+    } @else {
+      Email delivery is not set up yet.
+    }
+  </p>
+</form>

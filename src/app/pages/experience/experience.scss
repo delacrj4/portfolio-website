@@ -1,0 +1,163 @@
+.timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(1rem, 5vw, 4rem);
+  align-items: start;
+  margin-block-start: 2rem;
+}
+
+.timeline-content { min-block-size: 12rem; }
+
+.timeline-date {
+  margin: 0 0 .75rem;
+  color: #a8cbff;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.role {
+  padding: 1.25rem 1.5rem;
+  border-inline-start: 3px solid #8bb7fa;
+  background: #141b28;
+  border-radius: 0 .75rem .75rem 0;
+}
+
+.role + .role { margin-block-start: 1rem; }
+.role h2 { margin: 0; }
+.role p { margin: .25rem 0 0; }
+
+.scrubber {
+  display: flex;
+  align-items: stretch;
+  gap: .25rem;
+}
+
+.waveform-control {
+  position: relative;
+  width: 52px;
+  height: clamp(16rem, 42vh, 29rem);
+}
+
+.waveform {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  pointer-events: none;
+}
+
+.waveform span {
+  display: block;
+  width: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: #7385a5;
+  transition: width .14s ease-out, height .14s ease-out, background-color .14s ease-out;
+}
+
+.waveform span.selected { background: #a8cbff; }
+
+.waveform-control:is(:hover, :focus-within, :active) .waveform span {
+  width: var(--bar-length);
+}
+
+.waveform-control input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  accent-color: #a8cbff;
+  cursor: ns-resize;
+}
+
+.waveform-control:has(input:focus-visible) {
+  outline: 2px solid #9dc5ff;
+  outline-offset: 3px;
+  border-radius: .35rem;
+}
+
+.year-marks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: .35rem;
+  color: #aebbd1;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (width > 42rem) {
+  .year-marks {
+    opacity: 0;
+    transform: translateX(.5rem);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+
+  .scrubber:hover .year-marks,
+  .scrubber:focus-within .year-marks {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 42rem) {
+  .timeline { grid-template-columns: 1fr; }
+  .scrubber { grid-row: 1; flex-direction: column-reverse; gap: 0; }
+  .waveform-control { width: 100%; height: 52px; }
+  .waveform { flex-direction: row-reverse; }
+  .waveform span { width: 2px; height: 8px; }
+  .waveform-control:is(:hover, :focus-within, :active) .waveform span {
+    width: 2px;
+    height: var(--bar-length);
+  }
+  .waveform-control input {
+    writing-mode: horizontal-tb;
+    direction: ltr;
+    width: 100%;
+    height: 100%;
+    cursor: ew-resize;
+  }
+  .year-marks { flex-direction: row-reverse; padding: 0 .35rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .year-marks, .waveform span { transition: none; }
+}
+
+.scrubber { grid-column: 2; padding-inline-start: 13rem; }
+.waveform-control .waveform span.selected { width: 44px; height: 4px; }
+
+.timeline-label {
+  position: absolute;
+  inset-inline-end: calc(100% + 2.5rem);
+  top: clamp(1.75rem, var(--timeline-position), calc(100% - 1.75rem));
+  translate: 0 -50%;
+  width: 11rem;
+  display: grid;
+  justify-items: end;
+  text-align: end;
+  pointer-events: none;
+}
+
+.timeline-label strong { color: #d5e6ff; }
+.timeline-label span { color: #aebbd1; font-size: .9rem; }
+
+@media (max-width: 42rem) {
+  .scrubber { grid-column: 1; padding-inline-start: 0; padding-block-start: 3rem; }
+  .waveform-control .waveform span.selected { width: 4px; height: 42px; }
+  .timeline-label {
+    inset-inline: 0;
+    top: auto;
+    bottom: 100%;
+    translate: none;
+    width: auto;
+    justify-items: start;
+    text-align: start;
+  }
+}

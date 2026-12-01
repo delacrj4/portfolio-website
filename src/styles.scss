@@ -1,14 +1,33 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
-    margin: 0;
-    background-color: #000000;
-    color: #E5E7EB;
-    font-family: system-ui, sans-serif;
-    line-height: 1.6;
+  margin: 0;
+  background: #0b0f17;
+  color: #e5eaf4;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
 
+h1 {
+  margin: 0 0 1.4rem;
+  font-size: clamp(2.1rem, 5vw, 4.2rem);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+
+.portfolio-draft { color: #aebbd1; }
+
+.portfolio-preview {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: linear-gradient(145deg, #233551, #151e30);
+  border: 1px dashed #647696;
+  border-radius: .75rem;
+  color: #d0daec;
+  text-align: center;
+}
+
+app-root > main:has(> app-projects, > app-experience) {
+  --portfolio-main-max-width: 90rem;
 }

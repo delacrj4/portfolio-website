@@ -1,2 +1,53 @@
 <h1>Experience</h1>
-<p>Placeholder. This just shows that the experience page is working.</p>
+<p class="portfolio-draft">Sample roles and dates. Scroll over the waveform or drag along it to browse roles.</p>
+
+@if (years.length) {
+<div class="timeline">
+  <div class="timeline-content" aria-live="polite">
+    <p class="timeline-date">{{ selectedDate() }}</p>
+    @for (role of activeRoles(); track role) {
+      <article class="role">
+        <h2>{{ role.title }}</h2>
+        <p>{{ role.company }} · {{ formatMonth(role.first) }} – {{ role.end ? formatMonth(role.last) : 'Present' }}</p>
+        <p>{{ role.detail }}</p>
+      </article>
+    }
+  </div>
+
+  <div class="scrubber">
+    <div class="year-marks" aria-hidden="true">
+      @for (year of years; track year) {
+        <span>{{ year }}</span>
+      }
+    </div>
+    <div class="waveform-control" appWheelEntries (entryStep)="step($event)">
+      <div class="timeline-label" aria-hidden="true" [style.--timeline-position]="timelinePosition()">
+        @if (activeRoles()[0]; as role) {
+          <strong>{{ role.company }}</strong>
+          <span>{{ role.title }}</span>
+        }
+      </div>
+      <div class="waveform" aria-hidden="true">
+        @for (bar of waveform(); track $index) {
+          <span [style.--bar-length]="bar.length + 'px'" [class.selected]="bar.selected"></span>
+        }
+      </div>
+      <input
+        #dateSlider
+        type="range"
+        aria-label="Experience timeline date"
+        [attr.aria-valuetext]="selectedDate()"
+        min="0"
+        [max]="lastPosition"
+        [value]="position()"
+        (pointermove)="previewWaveform($event, dateSlider)"
+        (pointerleave)="clearWaveformPreview()"
+        (pointercancel)="clearWaveformPreview()"
+        (keydown)="clearWaveformPreview()"
+        (input)="position.set(dateSlider.valueAsNumber)"
+      />
+    </div>
+  </div>
+</div>
+
+}

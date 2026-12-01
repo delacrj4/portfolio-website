@@ -1,0 +1,100 @@
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(1rem, 4vw, 2.5rem);
+  padding: clamp(.8rem, 3vw, 1.5rem);
+  background: #141b28;
+  border: 1px solid #2b3445;
+  border-radius: .85rem;
+}
+
+.project .portfolio-preview { aspect-ratio: 16 / 10; }
+.project-details { align-self: center; }
+.project h2 { margin: 0; }
+.project ul { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
+.project li { padding: .15rem .65rem; background: #243653; color: #d5e6ff; border-radius: 1rem; }
+.project a { color: #a8cbff; text-underline-offset: .2em; }
+.project a:focus-visible { outline: 2px solid #9dc5ff; outline-offset: 3px; }
+
+@media (max-width: 42rem) {
+  .project { grid-template-columns: 1fr; }
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.75rem, 2vw, 1.5rem);
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.project-tile {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: .8rem;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: clamp(.65rem, 2vw, 1.1rem);
+  text-align: start;
+}
+
+.project-tile, .dialog-close button {
+  border: 1px solid #3b4b64;
+  border-radius: .75rem;
+  background: #141b28;
+  color: #e5eaf4;
+  font: inherit;
+  cursor: pointer;
+}
+
+.project-tile:hover, .dialog-close button:hover { border-color: #8bb7fa; }
+.project-tile:focus-visible, .dialog-close button:focus-visible {
+  outline: 2px solid #9dc5ff;
+  outline-offset: 3px;
+}
+
+.project-summary { color: #b9c7dc; font-size: .9rem; line-height: 1.35; }
+
+.project-tile-preview {
+  border-radius: .5rem;
+  background: linear-gradient(145deg, #263b5c, #192537);
+}
+
+dialog {
+  width: min(64rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(.75rem, 3vw, 1.5rem);
+  border: 1px solid #3b4b64;
+  border-radius: .9rem;
+  background: #10141d;
+  color: #e5eaf4;
+}
+
+dialog::backdrop { background: rgb(5 9 16 / .78); }
+.dialog-close { display: flex; justify-content: flex-end; margin-block-end: .75rem; }
+.dialog-close button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: expand-project .18s ease-out; }
+
+  @keyframes expand-project {
+    from { transform: scale(.94); opacity: .5; }
+  }
+}
+
+@media (max-width: 42rem) {
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 23rem) {
+  .project-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,17 @@
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 8vw, 6rem);
+}
+
+.portrait {
+  aspect-ratio: 4 / 5;
+  max-width: 22rem;
+  width: 100%;
+}
+
+@media (max-width: 42rem) {
+  .about { grid-template-columns: 1fr; }
+  .portrait { max-width: 15rem; }
+}

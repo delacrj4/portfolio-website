@@ -1,2 +1,33 @@
 <h1>Projects</h1>
-<p>projects works!</p>
+<ul class="project-grid" aria-label="Projects">
+  @for (project of projects; track project.title; let index = $index) {
+    <li>
+      <button class="project-tile" type="button" (click)="openProject(index, details)">
+        <span class="project-tile-preview" aria-hidden="true"></span>
+        <strong>{{ project.title }}</strong>
+        <span class="project-summary">{{ project.summary }}</span>
+      </button>
+    </li>
+  }
+</ul>
+
+<dialog #details aria-labelledby="project-title" (click)="closeFromBackdrop($event, details)">
+  <form method="dialog" class="dialog-close">
+    <button type="submit" autofocus aria-label="Close project"><span aria-hidden="true">×</span></button>
+  </form>
+  <article class="project">
+    <div class="portfolio-preview">Project preview to come</div>
+    <div class="project-details">
+      <h2 id="project-title">{{ project().title }}</h2>
+      <p>{{ project().description }}</p>
+      <ul aria-label="Technologies">
+        @for (technology of project().technologies; track technology) {
+          <li>{{ technology }}</li>
+        }
+      </ul>
+      @if (project().repository; as repository) {
+        <a [href]="repository" target="_blank" rel="noopener noreferrer">View repository on GitHub</a>
+      }
+    </div>
+  </article>
+</dialog>
