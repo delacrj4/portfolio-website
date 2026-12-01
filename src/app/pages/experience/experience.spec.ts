@@ -48,4 +48,33 @@ describe('Experience', () => {
     expect(timeline.months[timeline.lastPosition]).toBe(2027 * 12 + 3);
     expect(timeline.months).not.toContain(2026 * 12);
   });
+
+  it('keeps the selection expanded at both endpoints and marks role starts', async () => {
+    const page: HTMLElement = fixture.nativeElement;
+    const bars = page.querySelectorAll<HTMLElement>('.waveform span');
+    const slider = page.querySelector<HTMLInputElement>('input[type="range"]')!;
+    expect(page.querySelectorAll('.waveform .role-start')).toHaveLength(3);
+    expect(page.querySelector('.year-marks')?.textContent).toContain('2025');
+    expect(page.querySelector('.role-preview')).toBeNull();
+    slider.focus();
+    await fixture.whenStable();
+    expect(page.querySelector('.role-preview')).toBeNull();
+    slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    await fixture.whenStable();
+    expect(page.querySelector('.role-preview strong')?.textContent).toBe('Cedar Peak Software');
+    expect(page.querySelector('.role-preview time')?.textContent).toBe('May 2024');
+    slider.dispatchEvent(new Event('pointerleave'));
+    expect(document.activeElement).toBe(slider);
+    await fixture.whenStable();
+    expect(page.querySelector('.role-preview')).toBeNull();
+    expect(bars[0].classList.contains('selected')).toBe(true);
+    expect(parseFloat(bars[1].style.getPropertyValue('--bar-length'))).toBeGreaterThan(8);
+
+    slider.value = '0';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+
+    expect(bars[30].classList.contains('selected')).toBe(true);
+    expect(parseFloat(bars[29].style.getPropertyValue('--bar-length'))).toBeGreaterThan(8);
+  });
 });

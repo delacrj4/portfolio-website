@@ -11,9 +11,11 @@ import { buildExperienceTimeline, experienceEntries } from './experience-data';
 })
 export class Experience {
 
+  private readonly keyboardPreview = signal(false);
   private readonly hoverPosition = signal<number | null>(null);
 
   protected previewWaveform(event: PointerEvent, slider: HTMLInputElement): void {
+    this.keyboardPreview.set(false);
     if (event.pointerType !== 'mouse') return;
 
     const bounds = slider.getBoundingClientRect();
@@ -27,6 +29,14 @@ export class Experience {
 
   protected clearWaveformPreview(): void {
     this.hoverPosition.set(null);
+    this.keyboardPreview.set(false);
+  }
+
+  protected previewFromKeyboard(event: KeyboardEvent): void {
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) return;
+
+    this.hoverPosition.set(null);
+    this.keyboardPreview.set(true);
   }
 
   private readonly monthFormat = new Intl.DateTimeFormat('en-US', {
@@ -41,21 +51,47 @@ export class Experience {
   protected readonly position = signal(this.lastPosition);
   private readonly month = computed(() => this.timeline.months[this.position()]);
 
+  private readonly roleMarkers = [...this.timeline.roles].reverse().map((role) => {
+    const bar = this.barIndex(this.timeline.months.indexOf(role.first));
+    return { role, bar, offset: ((bar + 0.5) / 31) * 100 + '%' };
+  });
+
+  protected readonly previewMarker = computed(() => {
+    const hover = this.hoverPosition();
+    if (hover === null) {
+      return this.keyboardPreview()
+        ? this.roleMarkers.find(({ role }) => role === this.activeRoles()[0])
+        : undefined;
+    }
+
+    const bar = this.barIndex(hover);
+    return this.roleMarkers.find((marker) => marker.bar === bar)
+      ?? this.roleMarkers.find((marker) => Math.abs(marker.bar - bar) === 1);
+  });
+
+  private readonly roleStartBars = new Set(this.roleMarkers.map(({ bar }) => bar));
+
+  private barIndex(position: number): number {
+    return Math.round(30 * (1 - position / Math.max(1, this.lastPosition)));
+  }
+
   protected readonly waveform = computed(() =>
     Array.from({ length: 31 }, (_, index) => {
       const barPosition = this.lastPosition * (1 - index / 30);
-      const distance = Math.abs(barPosition - (this.hoverPosition() ?? this.position()));
+      const selectedDistance = Math.abs(barPosition - this.position());
+      const hoverDistance = Math.abs(barPosition - (this.hoverPosition() ?? this.position()));
+      const distance = Math.min(selectedDistance, hoverDistance);
       const emphasis = Math.max(0, 1 - distance / 12);
       const variation = 0.58 + 0.42 * Math.abs(Math.sin(index * 2.4));
 
       return {
         length: 8 + Math.round(36 * emphasis * variation),
-        selected: index === Math.round(30 * (1 - this.position() / Math.max(1, this.lastPosition))),
+        selected: index === this.barIndex(this.position()),
+        roleStart: this.roleStartBars.has(index),
+        expanded: this.previewMarker()?.bar === index,
       };
     }),
   );
-
-  protected readonly timelinePosition = computed(() => ((1 - this.position() / Math.max(1, this.lastPosition)) * 100) + '%');
 
   protected readonly selectedDate = computed(() => this.month() === undefined ? '' : this.formatMonth(this.month()));
   protected readonly activeRoles = computed(() =>

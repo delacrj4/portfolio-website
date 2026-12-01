@@ -21,19 +21,21 @@
       }
     </div>
     <div class="waveform-control" appWheelEntries (entryStep)="step($event)">
-      <div class="timeline-label" aria-hidden="true" [style.--timeline-position]="timelinePosition()">
-        @if (activeRoles()[0]; as role) {
-          <strong>{{ role.company }}</strong>
-          <span>{{ role.title }}</span>
-        }
-      </div>
       <div class="waveform" aria-hidden="true">
         @for (bar of waveform(); track $index) {
-          <span [style.--bar-length]="bar.length + 'px'" [class.selected]="bar.selected"></span>
+          <span [style.--bar-length]="bar.length + 'px'" [class.selected]="bar.selected" [class.role-start]="bar.roleStart" [class.marker-expanded]="bar.expanded"></span>
         }
       </div>
+      @if (previewMarker(); as marker) {
+        <div class="role-preview" [style.--marker-position]="marker.offset">
+          <strong>{{ marker.role.company }}</strong>
+          <span>{{ marker.role.title }}</span>
+          <time [attr.datetime]="marker.role.start">{{ formatMonth(marker.role.first) }}</time>
+        </div>
+      }
       <input
         #dateSlider
+        [class.marker-hovered]="previewMarker()"
         type="range"
         aria-label="Experience timeline date"
         [attr.aria-valuetext]="selectedDate()"
@@ -43,7 +45,9 @@
         (pointermove)="previewWaveform($event, dateSlider)"
         (pointerleave)="clearWaveformPreview()"
         (pointercancel)="clearWaveformPreview()"
-        (keydown)="clearWaveformPreview()"
+        (pointerdown)="clearWaveformPreview()"
+        (blur)="clearWaveformPreview()"
+        (keydown)="previewFromKeyboard($event)"
         (input)="position.set(dateSlider.valueAsNumber)"
       />
     </div>

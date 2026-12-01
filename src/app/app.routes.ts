@@ -18,6 +18,6 @@ export const routes: Routes = [{
     loadComponent: () => import('./pages/skills/skills').then((m) => m.Skills),
 }, {
     path: 'contact',
-    title: 'Contact Me',
-    loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact),
+    redirectTo: '',
+    pathMatch: 'full',
 }];
